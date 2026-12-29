@@ -204,3 +204,77 @@
  init();new MutationObserver(init).observe(document.body,{subtree:true,childList:true})
 })()
 
+// Two Steps Dark — one optional game inside the existing lift selector.
+;(() => {
+ const origin='https://lastelevator.app'
+ const lesson=["Practice a single gate decision without the clock. One charge covers two steps.", "At a backup gate both visitors are doubles. When should the charge begin?", ["One step early", "On the first crossing"], 1, "The gate must cover both crossings. An early block runs out too soon."]
+ const svg=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="'+d+'"/></svg>'
+ const play=svg('M6 3l14 9-14 9z'),cross=svg('M5 5l14 14M19 5L5 19')
+ function mount(nav){
+  if(nav.nextElementSibling?.classList.contains('tsd-entry'))return
+  const es=nav.closest('[data-lang="es"]')!=null||location.pathname.startsWith('/es/')
+  const [tip,q,answers,correct,why]=es?['Prueba la barrera de emergencia. Solo tienes una carga para dos pasos.','Si los dos visitantes son dobles, ¿cuándo activas la barrera?',['En el primer cruce','Un paso antes'],0,'El cierre debe cubrir los dos cruces. Si lo activas antes, entra el segundo doble.']:lesson
+  const choose=(en,sp)=>es?sp:en
+  const row=document.createElement('section')
+  row.className='tsd-entry'
+  row.innerHTML='<div><strong>Two Steps Dark</strong><div>'+tip+'</div></div><button type="button" class="tsd-open">'+play+choose('Play','Jugar')+'</button><details><summary>'+choose('One decision before you ride','Una decisión antes de bajar')+'</summary><div>'+q+'</div><div class="tsd-actions"></div><div role="status"></div></details>'
+  const out=row.querySelector('[role=status]')
+  answers.forEach((a,i)=>{
+   const b=document.createElement('button')
+   b.type='button'; b.innerHTML=svg('M4 12h16m-7-7 7 7-7 7')+a
+   b.onclick=()=>{out.textContent=(i===correct?choose('Correct. ','Correcto. '):choose('Try again. ','Inténtalo de nuevo. '))+why}
+   row.querySelector('.tsd-actions').append(b)
+  })
+  const launch=row.querySelector('.tsd-open')
+  launch.onclick=()=>{
+   if(document.querySelector('dialog.tsd-stage'))return
+   const dialog=document.createElement('dialog')
+   dialog.className='tsd-stage';dialog.setAttribute('aria-label','Two Steps Dark')
+   dialog.innerHTML='<div class="tsd-tools"><strong>Two Steps Dark</strong><button type="button" class="tsd-close">'+cross+choose('Exit','Salir')+'</button></div><div class="tsd-screen"><div class="tsd-progress"><span role="status"></span><button type="button" hidden>'+play+choose('Retry','Reintentar')+'</button></div></div>'
+   document.body.append(dialog)
+   const panel=dialog.querySelector('.tsd-screen'),loading=panel.firstChild,retry=loading.querySelector('button'),status=loading.firstChild
+   let frame,timer,limit
+   function stop(){clearInterval(timer);clearTimeout(limit)}
+   function error(){stop();frame?.remove();loading.hidden=false;retry.hidden=false;status.textContent=choose('The lift did not respond.','El ascensor no responde.')}
+   function ping(){frame.contentWindow?.postMessage({type:'two-steps:start'},origin)}
+   function rx(e){
+    if(e.origin!==origin||e.source!==frame?.contentWindow)return
+    if(e.data?.type==='two-steps:error')error()
+    if(e.data?.type==='two-steps:ready'){stop();loading.hidden=true;frame.focus()}
+   }
+   function start(){
+    stop();frame?.remove();loading.hidden=false;retry.hidden=true
+    status.textContent=choose('Calling the lift…','Llamando al ascensor…')
+    frame=document.createElement('iframe')
+    frame.title='Two Steps Dark';frame.referrerPolicy='strict-origin-when-cross-origin'
+    frame.src=origin+'/player/two-steps-dark/'
+    frame.onload=ping;panel.append(frame)
+    timer=setInterval(ping,300);limit=setTimeout(error,16000)
+   }
+   const watch=new MutationObserver(()=>{if(!nav.isConnected&&dialog.open)dialog.close()})
+   watch.observe(document.body,{subtree:true,childList:true})
+   retry.onclick=start
+   dialog.querySelector('.tsd-close').onclick=()=>dialog.close()
+   dialog.onclose=()=>{
+    watch.disconnect();stop();removeEventListener('message',rx);frame?.remove();dialog.remove()
+    if(launch.isConnected)launch.focus({preventScroll:true})
+   }
+   addEventListener('message',rx)
+   dialog.showModal();start()
+  }
+  nav.after(row)
+ }
+ function init(){
+  const menus=document.querySelectorAll('.lv .lv-nav')
+  if(!menus.length)return
+  if(!document.getElementById('tsd-style')){
+   const style=document.createElement('style')
+   style.id='tsd-style'
+   style.textContent='.lv .tsd-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:16px;margin:12px 0 22px;border:1px solid var(--lv-accent);border-radius:14px;background:var(--lv-surface);color:#f7f7fa;font-size:15px;line-height:1.52;text-align:left}.lv .tsd-entry strong,.lv .tsd-entry summary{color:var(--lv-accent)}.tsd-entry details{grid-column:1/-1}.tsd-entry summary{cursor:pointer;min-height:44px;padding:10px 0}.tsd-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.lv .tsd-entry button,.tsd-stage button{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #ffffff70;color:white;background:#21242b;min-height:44px;min-width:44px;border-radius:10px;padding:8px 14px;cursor:pointer}.lv .tsd-entry .tsd-open{background:var(--lv-accent);color:#121216;font-weight:700}.tsd-entry button:focus-visible,.tsd-entry summary:focus-visible,.tsd-stage button:focus-visible{outline:3px solid #83dfff;outline-offset:2px}.tsd-entry button:active,.tsd-stage button:active{transform:scale(.96)}.tsd-stage[open]{display:grid;grid-template-rows:48px minmax(0,1fr);position:fixed;inset:0;margin:auto;border:0;padding:0;width:min(1120px,100vw,calc((100dvh - 48px)*16/9));max-width:100vw;max-height:100dvh;overflow:hidden;background:#101317;color:white;border-radius:12px;font:16px/1.3 system-ui}.tsd-stage::backdrop{background:#020306ef}.tsd-stage .tsd-tools{display:flex;justify-content:space-between;align-items:center;padding:0 8px 0 16px}.tsd-screen{position:relative;width:100%;aspect-ratio:16/9}.tsd-stage iframe,.tsd-progress{position:absolute;inset:0;width:100%;height:100%;border:0}.tsd-progress{background:#101317;z-index:1;display:grid;gap:12px;place-content:center}.tsd-stage [hidden]{display:none}html:has(.tsd-stage[open]){overflow:hidden}@media(max-width:700px),(max-height:550px){.tsd-stage[open]{width:100vw;height:100dvh;border-radius:0}.tsd-screen{height:100%;aspect-ratio:auto}}@media(max-width:480px){.lv .tsd-entry{grid-template-columns:1fr}}'
+   document.head.append(style)
+  }
+  menus.forEach(mount)
+ }
+ init();new MutationObserver(init).observe(document.body,{subtree:true,childList:true})
+})()
+
