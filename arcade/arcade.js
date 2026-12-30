@@ -1,5 +1,5 @@
 (()=>{
- const data=[{"title":"Blackhead Games","path":"/blackhead-games/","cover":"/arcade/blackhead-games/blackheadgames-view-ring.webp","source":"https://blackheadgames.com","hook":"Read the signals before you act","drill":[["view","A mark vanishes behind the nose. What helps?","Rotate the model","Add pressure","0","A change of angle reveals a hidden spot without spending a move."],["feedback","A trace remains after a light press. How do you recover?","Hold forever","Recheck the spot","1","Identify the remaining target before another attempt."]]}],host=location.hostname,home=()=>location.pathname==='/',select=s=>document.querySelector(s)
+ const data=[{"title":"Blackhead Games","path":"/blackhead-games/","cover":"/arcade/blackhead-games/blackheadgames-view-ring.webp","source":"https://blackheadgames.com","hook":"Read the signals before you act","drill":[["view","A mark vanishes behind the nose. What helps?","Rotate the model","Add pressure","0","A change of angle reveals a hidden spot without spending a move."],["feedback","A trace remains after a light press. How do you recover?","Hold forever","Recheck the spot","1","Identify the remaining target before another attempt."]]},{"player":"/player/eyebrow-simulator/","title":"Eyebrow Simulator","path":"/eyebrow-simulator/","cover":"/arcade/eyebrow-simulator/suzysays-eyebrow-simulator-0.webp","source":"https://blackheadgames.com","hook":"Read the Brief Before the Reveal","drill":[["Audition","Miri wants fullness with a confident lift. Which fits?","Thin and straight","Full with a high arch","1","Miri needs both fullness and lift."],["Opening night","Sora has matching raised arches but still wants color. What changes?","Tint both sides","Shorten one tail","0","A matching tint completes the color request."]]}],host=location.hostname,home=()=>location.pathname==='/',select=s=>document.querySelector(s)
  const el=(tag,c,html)=>{const x=document.createElement(tag);x.className=c;x.innerHTML=html;return x}
  const links=data.map(g=>'<a href="'+g.path+'">'+g.title+'</a>').join('')
  const cards=data.map(g=>'<a href="'+g.path+'"><img loading="lazy" width="160" height="90" alt="'+g.title+' game cover" src="'+g.cover+'"><span><b>'+g.title+'</b><small>'+g.hook+'</small></span><span aria-hidden="true">↗</span></a>').join('')
@@ -19,7 +19,7 @@
  const card=el('section','arc-cards','<h2>Play More</h2><div>'+cards+'</div>');select('main').append(card)
  }
  if(home()&&!select('.arc-news')){
- const old=select('.campus-ticker,.medical-updates,.latest-strip,.grain-ticker')
+ const old=select('.elg-news,.campus-ticker,.medical-updates,.latest-strip,.grain-ticker')
  const announcements=data.map(g=>'<a href="'+g.path+'" target="_blank" rel="noopener noreferrer">'+g.title+' · '+g.hook+' ↗</a>').join('')
  const existing=old?[...old.querySelectorAll('a')].filter(a=>!a.closest('[aria-hidden="true"]')).map(a=>a.cloneNode(true)):[]
  let group=el('div','arc-group',announcements)
@@ -53,9 +53,9 @@
  open.onclick=()=>{
  stop();frame?.remove();delete player.dataset.ready
  frame=document.createElement('iframe');frame.title=current.title;frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin'
- frame.src=current.source+'/play/';box.classList.add('arc-running');open.hidden=true;back.hidden=false;box.append(frame);msg.textContent='Opening game…';box.scrollIntoView({block:'center',behavior:'instant'})
+ frame.src=current.source+(current.player||'/play/');box.classList.add('arc-running');open.hidden=true;back.hidden=false;box.append(frame);msg.textContent='Opening game…';box.scrollIntoView({block:'center',behavior:'instant'})
  timer=setInterval(()=>frame?.contentWindow?.postMessage('check-game',current.source),350)
- deadline=setTimeout(()=>{reset();msg.textContent='The game did not respond. Try again or open the official site.';open.querySelector('span').textContent='Try again'},22000)
+ deadline=setTimeout(()=>{reset();msg.textContent='The game did not respond. Check your connection and try again.';open.querySelector('span').textContent='Try again'},22000)
  }
  back.onclick=reset
  zoom.onclick=async()=>{if(document.fullscreenElement){await document.exitFullscreen();return}

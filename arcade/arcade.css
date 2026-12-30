@@ -86,3 +86,12 @@ main.arc-page{display:block;padding:0 0 16px;width:min(1080px,94%);margin:0 auto
 @media(prefers-reduced-motion:reduce){.arc-marquee>span{animation:none}}
 
 .arc-page .arc-lead p{text-align:left}.arc-news{position:relative;inset:auto;z-index:1;flex-direction:row;max-height:66px}.arc-header{position:relative!important;inset:auto!important}.arc-page .arc-copy p{text-align:left}.arc-page .arc-lead a{display:inline-flex;align-items:center;min-height:44px}.arc-drill .arc-next{min-height:44px}.arc-player.arc-full{overflow:auto}.arc-marquee>span{min-width:200%}.arc-header nav a{min-height:44px;display:flex;align-items:center}
+
+.arc-root .arc-page button,.arc-root .arc-page summary,.arc-root .arc-header a,.arc-root .arc-header summary{min-height:44px;min-width:44px}
+.arc-root :focus-visible{outline:3px solid var(--aac);outline-offset:3px}
+
+.arc-root .arc-page button:active{filter:brightness(.86)}
+.arc-root .arc-page,.arc-root .arc-section,.arc-root .arc-drill,.arc-root .arc-tools{min-width:0;overflow-wrap:anywhere}
+.arc-root .arc-tools{flex-wrap:wrap}
+.arc-root .arc-section img{height:auto;object-fit:contain}
+@media(max-width:600px){.arc-root .arc-header{gap:6px;flex-wrap:wrap}.arc-root .arc-header summary,.arc-root .arc-header a{display:flex;align-items:center}}
